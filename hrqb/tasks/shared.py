@@ -1,4 +1,4 @@
-"""hrqb.tasks.shared"""
+"""hrqb.tasks.shared."""
 
 import luigi  # type: ignore[import-untyped]
 import pandas as pd

@@ -8,67 +8,80 @@ ECR_URL_DEV:=222053980223.dkr.ecr.us-east-1.amazonaws.com/hrqb-client-dev
 
 SHELL=/bin/bash
 DATETIME:=$(shell date -u +%Y%m%dT%H%M%SZ)
+
+# luigi requires this env var to locate its configuration file
 export LUIGI_CONFIG_PATH=hrqb/luigi.cfg
 
-help: # preview Makefile commands
+help: # Preview Makefile commands
 	@awk 'BEGIN { FS = ":.*#"; print "Usage:  make <target>\n\nTargets:" } \
 /^[-_[:alpha:]]+:.?*#/ { printf "  %-15s%s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
-## ---- Dependency commands ---- ##
+# ensure OS binaries aren't called if naming conflict with Make recipes
+.PHONY: help install venv update test coveralls test-integration lint lint-fix security hrqb dist-dev publish-dev dist-stage publish-stage
 
-install: .venv .git/hooks/pre-commit # install Python dependencies and create virtual environment if not exists
+##############################################
+# Python Environment and Dependency commands
+##############################################
+
+install: .venv .git/hooks/pre-commit .git/hooks/pre-push # Install Python dependencies and create virtual environment if not exists
 	uv sync --dev
 
-.venv: # create virtual environment if not found
+.venv: # Creates virtual environment if not found
 	@echo "Creating virtual environment at .venv..."
 	uv venv .venv
 
-.git/hooks/pre-commit: # set up pre-commit hooks if not setup
-	@echo "Installing pre-commit hooks..."
-	uv run pre-commit install
+.git/hooks/pre-commit: # Sets up pre-commit commit hooks if not setup
+	@echo "Installing pre-commit commit hooks..."
+	uv run pre-commit install --hook-type pre-commit
 
-venv: .venv # create the Python virtual environment
+.git/hooks/pre-push: # Sets up pre-commit push hooks if not setup
+	@echo "Installing pre-commit push hooks..."
+	uv run pre-commit install --hook-type pre-push
 
-update: # update Python dependencies
+venv: .venv # Create the Python virtual environment
+
+update: # Update Python dependencies
 	uv lock --upgrade
 	uv sync --dev
 
-## ---- Unit test commands ---- ##
+######################
+# Unit test commands
+######################
 
-test: # run tests and print a coverage report
+# integration tests require live Data Warehouse and Quickbase credentials, so they are
+# excluded from 'make test' (and CI) and run separately via 'make test-integration'
+test: # Run tests and print a coverage report
 	uv run coverage run --source=hrqb -m pytest -vv -m "not integration"
 	uv run coverage report -m
 
-coveralls: test # write coverage data to an LCOV report
+coveralls: test # Write coverage data to an LCOV report
 	uv run coverage lcov -o ./coverage/lcov.info
 
-test-integration: # run integration tests, using credentials from .env
+test-integration: # Run integration tests, using credentials from .env
 	uv run --env-file .env pytest -vv -s -m "integration"
 
-## ---- Code quality and safety commands ---- ##
+####################################
+# Code linting and formatting
+####################################
 
-lint: black mypy ruff # run linters
-
-black: # run 'black' linter and print a preview of suggested changes
-	uv run black --check --diff .
-
-mypy: # run 'mypy' linter
+lint: # Run linting, alerts only, no code changes
+	uv run ruff format --diff
 	uv run mypy .
-
-ruff: # run 'ruff' linter and print a preview of errors
 	uv run ruff check .
 
-safety: # check for security vulnerabilities and verify uv.lock is up-to-date
-	uv run pip-audit
-	uv lock --check
-
-lint-apply: black-apply ruff-apply  # apply changes with 'black' and resolve 'fixable errors' with 'ruff'
-
-black-apply: # apply changes with 'black'
-	uv run black .
-
-ruff-apply: # resolve 'fixable errors' with 'ruff'
+lint-fix: # Run linting, auto fix behaviors where supported
+	uv run ruff format .
 	uv run ruff check --fix .
+
+security: # Run security / vulnerability checks
+	uv run pip-audit
+
+####################################
+# CLI
+####################################
+
+hrqb: # CLI without any arguments, utilizing uv script entrypoint
+	uv run hrqb
 
 ### Terraform-generated Developer Deploy Commands for Dev environment ###
 dist-dev: ## Build docker container (intended for developer-based manual build)

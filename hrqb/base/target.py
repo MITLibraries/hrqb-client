@@ -1,4 +1,4 @@
-"""hrqb.base.target"""
+"""hrqb.base.target."""
 
 import json
 
@@ -20,7 +20,8 @@ class PandasPickleTarget(HRQBLocalTarget):
     """Target is pandas DataFrame pickled to disk."""
 
     def read(self) -> pd.DataFrame:
-        return pd.read_pickle(self.path)
+        # pickle files are only written by this application, via self.write()
+        return pd.read_pickle(self.path)  # noqa: S301
 
     def write(self, df: pd.DataFrame) -> None:
         df.to_pickle(self.path)

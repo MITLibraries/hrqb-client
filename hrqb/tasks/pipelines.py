@@ -1,4 +1,4 @@
-"""hrqb.tasks.pipelines"""
+"""hrqb.tasks.pipelines."""
 
 from collections.abc import Iterator
 

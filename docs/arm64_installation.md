@@ -98,6 +98,7 @@ platform.machine()
 Lastly, we can initialize the Oracle client library and ensure no errors
 ```python
 import oracledb
+
 oracledb.init_oracle_client()
 # No output, no errors is what we're looking for!
 ```

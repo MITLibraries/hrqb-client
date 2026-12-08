@@ -1,4 +1,4 @@
-"""hrqb.base.task"""
+"""hrqb.base.task."""
 
 import logging
 import os

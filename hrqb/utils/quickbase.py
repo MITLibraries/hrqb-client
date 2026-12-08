@@ -1,4 +1,4 @@
-"""utils.quickbase"""
+"""utils.quickbase."""
 
 import json
 import logging

@@ -1,4 +1,4 @@
-"""hrqb.tasks.performance_reviews"""
+"""hrqb.tasks.performance_reviews."""
 
 import datetime as dt
 

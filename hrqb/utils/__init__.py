@@ -1,4 +1,4 @@
-"""hrqb.utils"""
+"""hrqb.utils."""
 
 import datetime as dt
 import hashlib

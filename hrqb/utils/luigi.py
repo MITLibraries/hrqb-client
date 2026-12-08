@@ -1,4 +1,4 @@
-"""hrqb.utils.luigi"""
+"""hrqb.utils.luigi."""
 
 import json
 import logging
