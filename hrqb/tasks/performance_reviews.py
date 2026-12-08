@@ -1,6 +1,6 @@
 """hrqb.tasks.performance_reviews"""
 
-import datetime
+import datetime as dt
 
 import luigi  # type: ignore[import-untyped]
 import pandas as pd
@@ -142,9 +142,7 @@ class TransformPerformanceReviews(PandasPickleTask):
 
         reviews = []
         for year in range(start_year, end_year):
-            review_end_date = datetime.datetime(
-                year, review_month, 1, tzinfo=datetime.UTC
-            )
+            review_end_date = dt.datetime(year, review_month, 1, tzinfo=dt.UTC)
             review_start_date = review_end_date - relativedelta(years=1)
 
             # if annual review is less than 6 month review, skip

@@ -16,50 +16,59 @@ help: # preview Makefile commands
 
 ## ---- Dependency commands ---- ##
 
-install: # install Python dependencies
-	pipenv install --dev
-	pipenv run pre-commit install
+install: .venv .git/hooks/pre-commit # install Python dependencies and create virtual environment if not exists
+	uv sync --dev
 
-update: install # update Python dependencies
-	pipenv clean
-	pipenv update --dev
+.venv: # create virtual environment if not found
+	@echo "Creating virtual environment at .venv..."
+	uv venv .venv
+
+.git/hooks/pre-commit: # set up pre-commit hooks if not setup
+	@echo "Installing pre-commit hooks..."
+	uv run pre-commit install
+
+venv: .venv # create the Python virtual environment
+
+update: # update Python dependencies
+	uv lock --upgrade
+	uv sync --dev
 
 ## ---- Unit test commands ---- ##
 
 test: # run tests and print a coverage report
-	pipenv run coverage run --source=hrqb -m pytest -vv -m "not integration"
-	pipenv run coverage report -m
+	uv run coverage run --source=hrqb -m pytest -vv -m "not integration"
+	uv run coverage report -m
 
 coveralls: test # write coverage data to an LCOV report
-	pipenv run coverage lcov -o ./coverage/lcov.info
+	uv run coverage lcov -o ./coverage/lcov.info
 
-test-integration:
-	pipenv run pytest -vv -s -m "integration"
+test-integration: # run integration tests, using credentials from .env
+	uv run --env-file .env pytest -vv -s -m "integration"
 
 ## ---- Code quality and safety commands ---- ##
 
-lint: black mypy ruff safety # run linters
+lint: black mypy ruff # run linters
 
 black: # run 'black' linter and print a preview of suggested changes
-	pipenv run black --check --diff .
+	uv run black --check --diff .
 
 mypy: # run 'mypy' linter
-	pipenv run mypy .
+	uv run mypy .
 
 ruff: # run 'ruff' linter and print a preview of errors
-	pipenv run ruff check .
+	uv run ruff check .
 
-safety: # Check for security vulnerabilities and verify Pipfile.lock is up-to-date
-	pipenv run pip-audit
-	pipenv verify
+safety: # check for security vulnerabilities and verify uv.lock is up-to-date
+	uv run pip-audit
+	uv lock --check
 
 lint-apply: black-apply ruff-apply  # apply changes with 'black' and resolve 'fixable errors' with 'ruff'
 
 black-apply: # apply changes with 'black'
-	pipenv run black .
+	uv run black .
 
 ruff-apply: # resolve 'fixable errors' with 'ruff'
-	pipenv run ruff check --fix .
+	uv run ruff check --fix .
 
 ### Terraform-generated Developer Deploy Commands for Dev environment ###
 dist-dev: ## Build docker container (intended for developer-based manual build)

@@ -1,6 +1,6 @@
 """hrqb.utils"""
 
-import datetime
+import datetime as dt
 import hashlib
 import logging
 
@@ -13,11 +13,11 @@ from dateutil.parser import parse as date_parser  # type: ignore[import-untyped]
 logger = logging.getLogger(__name__)
 
 
-def today_date() -> datetime.date:
-    return datetime.datetime.now(tz=datetime.UTC).date()
+def today_date() -> dt.date:
+    return dt.datetime.now(tz=dt.UTC).date()
 
 
-def normalize_date(date: str | datetime.datetime) -> str | None:
+def normalize_date(date: str | dt.datetime) -> str | None:
     if date == "" or pd.isna(date):
         return None
     if isinstance(date, str):
@@ -26,7 +26,7 @@ def normalize_date(date: str | datetime.datetime) -> str | None:
         except ParserError:
             message = f"Unable to parse date from '{date}'"
             logger.warning(message)
-    if isinstance(date, datetime.datetime):
+    if isinstance(date, dt.datetime):
         return date.strftime("%Y-%m-%d")
     return None
 
@@ -43,12 +43,12 @@ def convert_dataframe_columns_to_dates(
     """
 
     def convert_to_date(
-        value: str | datetime.datetime | pd.Timestamp,
-    ) -> datetime.datetime | pd.Timestamp | None:
+        value: str | dt.datetime | pd.Timestamp,
+    ) -> dt.datetime | pd.Timestamp | None:
         if isinstance(value, str):
-            return date_parser(value).replace(tzinfo=datetime.UTC)
-        if isinstance(value, datetime.datetime | pd.Timestamp):
-            return value.replace(tzinfo=datetime.UTC)
+            return date_parser(value).replace(tzinfo=dt.UTC)
+        if isinstance(value, dt.datetime | pd.Timestamp):
+            return value.replace(tzinfo=dt.UTC)
         return None
 
     for column in columns:

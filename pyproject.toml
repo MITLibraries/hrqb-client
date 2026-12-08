@@ -1,6 +1,47 @@
-# We do our best to sync this template with the latest version in our internal documentation.
-# For MIT developers, we strongly recommend copying the pyproject.toml template from:
-# https://mitlibraries.atlassian.net/wiki/spaces/IN/pages/3432415247/Python+Project+Linters#Template-for-pyproject.toml
+[project]
+name = "hrqb-client"
+version = "1.9.0"
+requires-python = ">=3.13"
+dependencies = [
+  "attrs",
+  "click",
+  "luigi",
+  "oracledb",
+  "pandas",
+  "requests",
+  "sentry-sdk",
+  "sqlalchemy",
+  "us",
+]
+
+[dependency-groups]
+dev = [
+  "black",
+  "boto3",
+  "coveralls",
+  "freezegun",
+  "ipython",
+  "mypy",
+  "pandas-stubs",
+  "pip-audit",
+  "pre-commit",
+  "pytest",
+  "pytest-mock",
+  "requests-mock",
+  "ruff",
+  "sqlalchemy-stubs",
+  "types-requests",
+]
+
+[project.scripts]
+hrqb = "hrqb.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["hrqb*"]
 
 [tool.black]
 line-length = 90
@@ -26,7 +67,7 @@ markers = [
 ]
 
 [tool.ruff]
-target-version = "py312"
+target-version = "py313"
 
 # set max line length
 line-length = 90
@@ -82,3 +123,10 @@ max-doc-length = 90
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
+
+[tool.uv]
+constraint-dependencies = [
+  # cryptography>=49 dropped x86_64 macOS support; the x86_64 dev venv (Oracle via Rosetta)
+  # needs 48.x: https://cryptography.io/en/latest/changelog/#v49-0-0
+  "cryptography<49; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+]

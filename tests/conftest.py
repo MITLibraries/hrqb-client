@@ -1,6 +1,6 @@
 # ruff: noqa: N802, N803, DTZ001, PLR2004, TRY003, EM101
 
-import datetime
+import datetime as dt
 import json
 import shutil
 from unittest import mock
@@ -469,10 +469,10 @@ def task_extract_dw_employees_dw_dataframe():
                 "first_name": "John",
                 "last_name": "Doe",
                 "preferred_name": "Johnny",
-                "date_of_birth": datetime.datetime(1985, 4, 12),
-                "mit_hire_date": datetime.datetime(2010, 8, 15),
-                "mit_lib_hire_date": datetime.datetime(2012, 6, 20),
-                "union_seniority_date": datetime.datetime(2012, 6, 20),
+                "date_of_birth": dt.datetime(1985, 4, 12),
+                "mit_hire_date": dt.datetime(2010, 8, 15),
+                "mit_lib_hire_date": dt.datetime(2012, 6, 20),
+                "union_seniority_date": dt.datetime(2012, 6, 20),
                 "last_lib_appt_end_date": "2025-12-31",
                 "home_addr_street1": "123 Elm Street",
                 "home_addr_street2": "Apt 456",
@@ -521,11 +521,12 @@ def task_transform_employees(all_tasks_pipeline_name):
 
 @pytest.fixture
 def mocked_qbclient_departments_df():
-    with mock.patch(
-        "hrqb.utils.quickbase.QBClient.get_table_as_df"
-    ) as mocked_get_table_df, mock.patch(
-        "hrqb.utils.quickbase.QBClient.get_table_id"
-    ) as _mocked_table_id:
+    with (
+        mock.patch(
+            "hrqb.utils.quickbase.QBClient.get_table_as_df"
+        ) as mocked_get_table_df,
+        mock.patch("hrqb.utils.quickbase.QBClient.get_table_id") as _mocked_table_id,
+    ):
         mocked_get_table_df.return_value = pd.DataFrame(
             [
                 {
@@ -545,11 +546,12 @@ def mocked_qbclient_departments_df():
 
 @pytest.fixture
 def mocked_qbclient_pay_grades_df():
-    with mock.patch(
-        "hrqb.utils.quickbase.QBClient.get_table_as_df"
-    ) as mocked_get_table_df, mock.patch(
-        "hrqb.utils.quickbase.QBClient.get_table_id"
-    ) as _mocked_table_id:
+    with (
+        mock.patch(
+            "hrqb.utils.quickbase.QBClient.get_table_as_df"
+        ) as mocked_get_table_df,
+        mock.patch("hrqb.utils.quickbase.QBClient.get_table_id") as _mocked_table_id,
+    ):
         mocked_get_table_df.return_value = pd.DataFrame(
             [
                 {
@@ -590,7 +592,7 @@ def task_extract_dw_employee_appointment_complete(all_tasks_pipeline_name):
                     "mit_id": "123456789",
                     "hr_org_unit_title": "Libraries",
                     "appt_begin_date": Timestamp("2021-01-01 00:00:00"),
-                    "appt_end_date": datetime.datetime(2023, 12, 31, 0, 0),
+                    "appt_end_date": dt.datetime(2023, 12, 31, 0, 0),
                     "is_most_recent_appt": "Y",
                     "hr_job_key": "C123456789",
                     "job_id": "123456789",
@@ -686,9 +688,9 @@ def task_extract_dw_employee_salary_history_complete(all_tasks_pipeline_name):
                     "job_id": "123456789",
                     "position_id": "987654321",
                     "appt_begin_date": Timestamp("2019-01-01 00:00:00"),
-                    "appt_end_date": datetime.datetime(2022, 12, 1, 0, 0),
+                    "appt_end_date": dt.datetime(2022, 12, 1, 0, 0),
                     "start_date": Timestamp("2019-07-01 00:00:00"),
-                    "end_date": datetime.datetime(2022, 12, 1, 0, 0),
+                    "end_date": dt.datetime(2022, 12, 1, 0, 0),
                     "hr_personnel_action_type_key": "CS01",
                     "hr_personnel_action": "Annual Salary Review",
                     "hr_action_reason": "Review Increase",
@@ -776,7 +778,7 @@ def task_extract_dw_employee_leave_complete(all_tasks_pipeline_name):
                 {
                     "mit_id": "123456789",
                     "appt_begin_date": Timestamp("2019-01-01 00:00:00"),
-                    "appt_end_date": datetime.datetime(2022, 12, 1, 0, 0),
+                    "appt_end_date": dt.datetime(2022, 12, 1, 0, 0),
                     "position_id": "987654321",
                     "hr_appt_key": 123,
                     "absence_date": Timestamp("2019-07-01 00:00:00"),

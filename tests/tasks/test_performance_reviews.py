@@ -1,5 +1,5 @@
 # ruff: noqa: PLR2004, SLF001, D205, D212
-import datetime
+import datetime as dt
 
 import pandas as pd
 
@@ -30,7 +30,7 @@ def test_task_transform_performance_reviews_get_employee_appointments_datetime_c
     for column in ["appointment_begin_date", "appointment_end_date"]:
         assert isinstance(
             row[column],
-            datetime.datetime,
+            dt.datetime,
         )
 
 
@@ -38,7 +38,7 @@ def test_task_transform_performance_reviews_get_three_month_review(
     task_transform_performance_reviews_complete,
 ):
     row = task_transform_performance_reviews_complete._get_employee_appointments().iloc[0]
-    review_date = datetime.datetime(2019, 4, 1, tzinfo=datetime.UTC)
+    review_date = dt.datetime(2019, 4, 1, tzinfo=dt.UTC)
     assert task_transform_performance_reviews_complete._get_three_month_review(row) == {
         "mit_id": "123456789",
         "employee_appointment_id": 12000,
@@ -54,7 +54,7 @@ def test_task_transform_performance_reviews_get_six_month_review(
     task_transform_performance_reviews_complete,
 ):
     row = task_transform_performance_reviews_complete._get_employee_appointments().iloc[0]
-    review_date = datetime.datetime(2019, 7, 1, tzinfo=datetime.UTC)
+    review_date = dt.datetime(2019, 7, 1, tzinfo=dt.UTC)
     assert task_transform_performance_reviews_complete._get_six_month_review(row) == {
         "mit_id": "123456789",
         "employee_appointment_id": 12000,
@@ -101,7 +101,7 @@ def test_task_transform_performance_reviews_get_annual_reviews_skip_six_month_ov
     beginning of the 2019-2020 review cycle.
     """
     row = task_transform_performance_reviews_complete._get_employee_appointments().iloc[0]
-    row.appointment_begin_date = datetime.datetime(2019, 3, 1, tzinfo=datetime.UTC)
+    row.appointment_begin_date = dt.datetime(2019, 3, 1, tzinfo=dt.UTC)
     ann_revs_df = pd.DataFrame(
         task_transform_performance_reviews_complete._get_annual_reviews(row)
     )
