@@ -1,4 +1,4 @@
-"""hrqb.tasks.employee_salary_history"""
+"""hrqb.tasks.employee_salary_history."""
 
 # ruff: noqa: ERA001
 

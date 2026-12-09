@@ -1,4 +1,4 @@
-"""hrqb.tasks.employee_appointments"""
+"""hrqb.tasks.employee_appointments."""
 
 # ruff: noqa: ERA001
 
@@ -124,7 +124,6 @@ class TransformEmployeeAppointments(PandasPickleTask):
 
 
 class LoadEmployeeAppointments(QuickbaseUpsertTask):
-
     stage = luigi.Parameter("Load")
     table_name = "Employee Appointments"
 

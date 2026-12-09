@@ -1,4 +1,4 @@
-"""hrqb.exceptions"""
+"""hrqb.exceptions."""
 
 
 class QBFieldNotFoundError(ValueError):

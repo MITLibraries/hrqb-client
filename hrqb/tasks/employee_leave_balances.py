@@ -1,4 +1,4 @@
-"""hrqb.tasks.employee_leave_balances"""
+"""hrqb.tasks.employee_leave_balances."""
 
 import luigi  # type: ignore[import-untyped]
 import pandas as pd
@@ -25,7 +25,6 @@ class ExtractDWEmployeeLeaveBalances(SQLQueryExtractTask):
 
 
 class TransformEmployeeLeaveBalances(PandasPickleTask):
-
     stage = luigi.Parameter("Transform")
 
     def requires(self) -> list[luigi.Task]:
@@ -67,7 +66,6 @@ class TransformEmployeeLeaveBalances(PandasPickleTask):
 
 
 class LoadEmployeeLeaveBalances(QuickbaseUpsertTask):
-
     stage = luigi.Parameter("Load")
     table_name = "Employee Leave Balances"
 
