@@ -23,7 +23,10 @@ See additional diagrams and documentation in the [docs](docs) folder:
 - To update dependencies: `make update`
 - To run unit tests: `make test`
 - To lint the repo: `make lint`
-- To run the app: `pipenv run hrqb --help`
+- To auto-fix formatting and linting where supported: `make lint-fix`
+- To check dependencies for security vulnerabilities: `make security`
+- To run the app: `uv run hrqb --help`
+  - _NOTE: `uv run` does not load `.env` automatically; to use it, run `uv run --env-file .env hrqb ...`_
 
 ## Environment variables
 

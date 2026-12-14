@@ -1,4 +1,4 @@
-"""tests.oracle.test_connections
+"""tests.oracle.test_connections.
 
 These integration tests will bypass monkey-patched env vars and require real values
 for the following env vars:

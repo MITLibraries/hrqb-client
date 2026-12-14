@@ -1,4 +1,4 @@
-"""hrqb.utils.data_warehouse"""
+"""hrqb.utils.data_warehouse."""
 
 import logging
 

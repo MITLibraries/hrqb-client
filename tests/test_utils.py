@@ -1,6 +1,6 @@
 # ruff: noqa: DTZ005, DTZ001
 
-import datetime
+import datetime as dt
 
 import numpy as np
 import pandas as pd
@@ -22,7 +22,7 @@ from hrqb.utils import (
 
 @freeze_time("2000-01-01 01:23:45", tz_offset=0)
 def test_today_date():
-    assert today_date() == datetime.date(2000, 1, 1)
+    assert today_date() == dt.date(2000, 1, 1)
 
 
 def test_click_argument_to_dict_empty_value_return_empty_dict():
@@ -42,7 +42,7 @@ def test_click_argument_to_dict_multiple_params():
 
 @freeze_time("2000-01-01 01:23:45", tz_offset=0)
 def test_normalize_date_date_object_or_string_return_yyyy_mm_dd():
-    assert normalize_date(datetime.datetime.now()) == "2000-01-01"
+    assert normalize_date(dt.datetime.now()) == "2000-01-01"
     assert normalize_date("2000-01-01 01:23:45") == "2000-01-01"
 
 
@@ -60,13 +60,13 @@ def test_normalize_dataframe_dates_success():
         [
             {
                 "x": "2000-01-01 01:23:45",
-                "y": datetime.datetime(2000, 1, 1),
+                "y": dt.datetime(2000, 1, 1),
                 "q": np.nan,
                 "z": "horse",
             },
             {
                 "x": "2010-12-31 01:23:45",
-                "y": datetime.datetime(2010, 12, 31),
+                "y": dt.datetime(2010, 12, 31),
                 "q": np.nan,
                 "z": "zebra",
             },
@@ -137,7 +137,7 @@ def test_md5_hash_from_values_raise_error_for_non_string_value():
             [
                 "a",
                 "b",
-                datetime.datetime(2000, 1, 1, tzinfo=datetime.UTC),
+                dt.datetime(2000, 1, 1, tzinfo=dt.UTC),
             ]
         )
 
@@ -150,7 +150,7 @@ def test_convert_dataframe_columns_to_dates_conversion_success():
                 "bar": "horse",
             },
             {
-                "foo": datetime.datetime(2020, 6, 1, tzinfo=datetime.UTC),
+                "foo": dt.datetime(2020, 6, 1, tzinfo=dt.UTC),
                 "bar": "zebra",
             },
             {
@@ -163,11 +163,11 @@ def test_convert_dataframe_columns_to_dates_conversion_success():
         pd.DataFrame(
             [
                 {
-                    "foo": datetime.datetime(2000, 1, 1, tzinfo=datetime.UTC),
+                    "foo": dt.datetime(2000, 1, 1, tzinfo=dt.UTC),
                     "bar": "horse",
                 },
                 {
-                    "foo": datetime.datetime(2020, 6, 1, tzinfo=datetime.UTC),
+                    "foo": dt.datetime(2020, 6, 1, tzinfo=dt.UTC),
                     "bar": "zebra",
                 },
                 {

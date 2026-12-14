@@ -139,7 +139,7 @@ def test_quickbase_task_default_get_records_is_parent_task_single_dataframe(
 def test_quickbase_task_run_upsert_and_json_receipt_output_target_success(
     task_transform_animals_target, task_load_animals
 ):
-    """Mocks upsert to Quickbase, asserting mocked response is written as Target data"""
+    """Mocks upsert to Quickbase, asserting mocked response is written as Target data."""
     mocked_qb_upsert_receipt = {
         "data": [],
         "metadata": {
@@ -197,9 +197,12 @@ def test_base_sql_task_custom_dwclient(task_sql_extract_animal_names):
 
 
 def test_base_sql_task_sql_query(task_sql_extract_animal_names):
-    assert task_sql_extract_animal_names.sql_query == """
+    assert (
+        task_sql_extract_animal_names.sql_query
+        == """
         select animal_id, name from animal_name
         """
+    )
 
 
 def test_base_sql_task_sql_file(task_sql_extract_animal_colors):

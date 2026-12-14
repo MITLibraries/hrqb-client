@@ -1,27 +1,32 @@
-FROM python:3.12-slim AS build
+FROM python:3.13-slim
 
-# Set path for Oracle client libraries
+RUN test "$(dpkg --print-architecture)" = "amd64" || \
+    (echo "ERROR: Oracle Instant Client requires linux/amd64" >&2 && exit 1)
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends git ca-certificates unzip libaio1t64 && \
+    rm -rf /var/lib/apt/lists/*
+
+# install Oracle 19.x Instant Client, required for the Data Warehouse "thick" connection
+ARG INSTANTCLIENT_FILENAME=instantclient-basiclite-linux.x64-19.23.0.0.0dbru.zip
+COPY vendor/${INSTANTCLIENT_FILENAME} /tmp/
+RUN unzip -j /tmp/${INSTANTCLIENT_FILENAME} -d /opt/lib/ && \
+    rm /tmp/${INSTANTCLIENT_FILENAME} && \
+    ln -s /usr/lib/x86_64-linux-gnu/libaio.so.1t64 /usr/lib/libaio.so.1
 ENV LD_LIBRARY_PATH=/opt/lib/
 
-RUN apt-get update && apt-get upgrade -y
-
-# Install
-
-# Install Oracle 19.x client libraries
-RUN apt-get install -y unzip libaio1t64
-RUN ln -s /usr/lib/x86_64-linux-gnu/libaio.so.1t64 /usr/lib/libaio.so.1
-ENV INSTANTCLIENT_FILENAME=instantclient-basiclite-linux.x64-19.23.0.0.0dbru.zip
-COPY vendor/$INSTANTCLIENT_FILENAME /
-RUN unzip -j $INSTANTCLIENT_FILENAME -d /opt/lib/
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
+ENV UV_SYSTEM_PYTHON=1
 
 WORKDIR /app
-COPY . .
 
-RUN pip install --no-cache-dir --upgrade pip pipenv
+COPY pyproject.toml uv.lock ./
+COPY hrqb ./hrqb
 
-RUN apt-get install -y git
+RUN uv export --locked --no-dev --no-emit-project \
+        --format requirements.txt --output-file /tmp/requirements.txt && \
+    uv pip install --system --no-deps -r /tmp/requirements.txt && \
+    uv pip install --system --no-deps .
 
-COPY Pipfile* /
-RUN pipenv install
-
-ENTRYPOINT ["pipenv", "run", "hrqb"]
+ENTRYPOINT ["hrqb"]
+CMD []

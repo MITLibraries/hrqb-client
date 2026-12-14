@@ -1,4 +1,4 @@
-"""hrqb.tasks.salary_change_types"""
+"""hrqb.tasks.salary_change_types."""
 
 import luigi  # type: ignore[import-untyped]
 import pandas as pd

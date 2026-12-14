@@ -1,4 +1,4 @@
-"""hrqb.tasks.job_titles"""
+"""hrqb.tasks.job_titles."""
 
 import luigi  # type: ignore[import-untyped]
 import numpy as np

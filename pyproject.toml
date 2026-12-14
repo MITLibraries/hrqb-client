@@ -1,15 +1,54 @@
-# We do our best to sync this template with the latest version in our internal documentation.
-# For MIT developers, we strongly recommend copying the pyproject.toml template from:
-# https://mitlibraries.atlassian.net/wiki/spaces/IN/pages/3432415247/Python+Project+Linters#Template-for-pyproject.toml
+[project]
+name = "hrqb-client"
+version = "1.9.0"
+requires-python = ">=3.13"
+dependencies = [
+  "attrs",
+  "click",
+  "luigi",
+  "oracledb",
+  "pandas",
+  "requests",
+  "sentry-sdk",
+  "sqlalchemy",
+  "us",
+]
 
-[tool.black]
-line-length = 90
+[dependency-groups]
+dev = [
+  "boto3",
+  "coveralls",
+  "freezegun",
+  "ipython",
+  "mypy",
+  "pandas-stubs",
+  "pip-audit",
+  "pre-commit",
+  "pytest",
+  "pytest-mock",
+  "requests-mock",
+  "ruff",
+  "sqlalchemy-stubs",
+  "types-requests",
+]
+
+[project.scripts]
+hrqb = "hrqb.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["hrqb*"]
 
 [tool.mypy]
 disallow_untyped_calls = true
 disallow_untyped_defs = true
 exclude = ["tests/", "output/"]
 
+# luigi Tasks and Parameters are largely untyped, producing many false positives in
+# hrqb.tasks and hrqb.base; type checking is disabled for these modules
 [[tool.mypy.overrides]]
 module = "hrqb.tasks.*"
 ignore_errors = true
@@ -26,42 +65,31 @@ markers = [
 ]
 
 [tool.ruff]
-target-version = "py312"
-
-# set max line length
+target-version = "py313"
 line-length = 90
-
-# enumerate all fixed violations
 show-fixes = true
 
 [tool.ruff.lint]
 select = ["ALL", "PT"]
 ignore = [
-    # default
-    "COM812",
-    "CPY001",
-    "D107",
-    "N812",
-    "PTH",
-    "C90",
-    "D100",
-    "D101",
-    "D102",
-    "D103",
-    "D104",
-    "D415",
-    "D417",
-    "PLC0415",
-    "PLR0912",
-    "PLR0913", 
-    "PLR0915",
-    "S301",
-    "S321",
-    "TD002",
-    "TD003",
+  "COM812",
+  "D107",
+  "N812",
+  "PTH",
+  "C90",
+  "D100",
+  "D101",
+  "D102",
+  "D103",
+  "D104",
+  "PLR0912",
+  "PLR0913",
+  "PLR0915",
+  "S321",
+  "CPY001",
+  "TD002",
+  "TD003",
 ]
-
-# allow autofix behavior for specified rules
 fixable = ["E", "F", "I", "Q"]
 
 [tool.ruff.lint.flake8-annotations]
@@ -71,10 +99,16 @@ mypy-init-return = true
 fixture-parentheses = false
 
 [tool.ruff.lint.per-file-ignores]
+# luigi Task requires() methods import upstream tasks locally to avoid circular
+# imports between task modules; test fixtures do the same
+"hrqb/tasks/**/*" = [
+  "PLC0415",
+]
 "tests/**/*" = [
-    "ANN",
-    "ARG001",
-    "S101",
+  "ANN",
+  "ARG001",
+  "S101",
+  "PLC0415",
 ]
 
 [tool.ruff.lint.pycodestyle]
@@ -82,3 +116,10 @@ max-doc-length = 90
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
+
+[tool.uv]
+constraint-dependencies = [
+  # cryptography>=49 dropped x86_64 macOS support; the x86_64 dev venv (Oracle via Rosetta)
+  # needs 48.x: https://cryptography.io/en/latest/changelog/#v49-0-0
+  "cryptography<49; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+]

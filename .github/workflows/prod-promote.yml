@@ -1,20 +1,25 @@
-### This is the Terraform-generated prod-promote.yml workflow for the hrqb-client-prod repository. ###
-### If this is a Lambda repo, uncomment the FUNCTION line at the end of the document.         ###
-name: Prod Container Promote
+name: Prod Image Promote
 on:
   workflow_dispatch:
   release:
     types: [published]
 
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
-  deploy:
-    name: Prod Container Promote
-    uses: mitlibraries/.github/.github/workflows/ecr-shared-promote-prod.yml@main
+
+  promote:
+    name: Prod promote
+    # NOTE: no .aws-architecture file yet, so the shared workflow promotes the 'latest' image,
+    # which the ECS task definition currently pulls; adding .aws-architecture requires
+    # coordinating with Infra
+    uses: mitlibraries/.github/.github/workflows/ecr-multi-arch-promote-prod.yml@main
     secrets: inherit
     with:
-      AWS_REGION: "us-east-1"
+      AWS_REGION: us-east-1
       GHA_ROLE_STAGE: hrqb-client-gha-stage
       GHA_ROLE_PROD: hrqb-client-gha-prod
-      ECR_STAGE: "hrqb-client-stage"
-      ECR_PROD: "hrqb-client-prod"
-      # FUNCTION: ""
+      ECR_STAGE: hrqb-client-stage
+      ECR_PROD: hrqb-client-prod
